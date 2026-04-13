@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER | Premium Tech Aesthetics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0a0a0a; color: #f9f9f9; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .product-card:hover { transform: translateY(-5px); transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="sticky top-0 z-50 glass px-6 py-4 flex justify-between items-center">
+        <div class="text-2xl font-bold tracking-tighter uppercase">Aether</div>
+        <div class="hidden md:flex space-x-8 text-sm uppercase tracking-widest text-gray-400">
+            <a href="#" class="hover:text-white transition">Shop</a>
+            <a href="#" class="hover:text-white transition">Lookbook</a>
+            <a href="#" id="user-greeting" class="text-blue-400"></a> </div>
+        <div class="flex items-center space-x-5">
+            <form action="" method="GET" class="relative">
+                <input type="text" name="q" placeholder="Search..." class="bg-transparent border-b border-gray-700 focus:border-white outline-none px-2 py-1 text-sm">
+                <button type="submit"><i class="fa fa-search text-gray-400"></i></button>
+            </form>
+            <i class="fa fa-shopping-bag cursor-pointer"></i>
+        </div>
+    </nav>
+
+    <header class="relative h-[60vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black z-10"></div>
+        <img src="https://images.unsplash.com/photo-1550745165-9bc0b252728f?auto=format&fit=crop&q=80&w=2070" class="absolute inset-0 w-full h-full object-cover opacity-40" alt="Hero">
+        <div class="relative z-20 text-center">
+            <span class="text-xs tracking-[0.5em] uppercase text-blue-400 mb-4 block">Limited Collection</span>
+            <h1 class="text-6xl md:text-8xl font-light mb-6">FUTURE <span class="italic text-gray-500">IS HERE</span></h1>
+            <button class="px-10 py-4 bg-white text-black text-xs uppercase font-bold tracking-widest hover:bg-gray-200 transition">Explore Sale</button>
+        </div>
+    </header>
+
+    <section id="search-results-container" class="hidden px-10 py-8 border-b border-gray-800">
+        <h2 class="text-gray-400 text-sm italic">
+            Search results for: <span id="search-query-display" class="text-white font-semibold"></span>
+        </h2>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-6 py-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8" id="product-grid">
+            </div>
+    </main>
+
+    <section class="max-w-7xl mx-auto px-6 py-10">
+        <div class="glass p-1 rounded-lg">
+            <div class="p-4 border-b border-gray-800 flex justify-between items-center">
+                <span class="text-xs uppercase tracking-widest text-gray-500">Partner News & Global Stock</span>
+                <span class="text-[10px] text-green-500"><i class="fa fa-circle animate-pulse mr-1"></i> Live Connection</span>
+            </div>
+            <iframe id="news-feed" src="about:blank" class="w-full h-64 bg-zinc-900" frameborder="0"></iframe>
+        </div>
+    </section>
+
+    <footer class="border-t border-gray-900 py-20 px-10 text-center text-gray-600 text-xs tracking-widest">
+        <p>&copy; 2024 AETHER DESIGNS. ALL RIGHTS RESERVED.</p>
+        <div class="mt-4 flex justify-center space-x-6">
+            <a href="?frameUrl=https://example.com" class="hover:text-white">STORE LOCATOR</a>
+            <a href="?user=Guest" class="hover:text-white">ACCOUNT</a>
+            <a href="#" class="hover:text-white">PRIVACY</a>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA MOCK ---
+        const products = [
+            { id: 1, name: "Aether Pro Headphones", price: "$499", category: "audio" },
+            { id: 2, name: "Monolith Smartphone", price: "$1,200", category: "mobile" },
+            { id: 3, name: "Void Smartwatch", price: "$350", category: "wearable" },
+            { id: 4, name: "Neural Keypad", price: "$220", category: "peripherals" },
+            { id: 5, name: "Prism Display", price: "$899", category: "monitor" },
+            { id: 6, name: "Flux Speaker", price: "$180", category: "audio" }
+        ];
+
+        // --- VULNERABLE LOGIC ---
+
+        window.onload = () => {
+            const params = new URLSearchParams(window.location.search);
+            const query = params.get('q');
+            const user = params.get('user');
+            const frameUrl = params.get('frameUrl');
+
+            // 1. Reflected XSS (Search Parameter)
+            // INSECURE: Using innerHTML directly from URL parameter
+            if (query) {
+                document.getElementById('search-results-container').classList.remove('hidden');
+                document.getElementById('search-query-display').innerHTML = query;
+                simulateSQLFilter(query);
+            }
+
+            // 2. DOM-based XSS (User Greeting)
+            // INSECURE: Updating DOM using window.location or URLSearchParams without sanitization
+            if (user) {
+                document.getElementById('user-greeting').innerHTML = `Welcome, ${user}`;
+            }
+
+            // 3. Iframe Injection
+            // INSECURE: Setting iframe source directly from a URL parameter
+            if (frameUrl) {
+                document.getElementById('news-feed').src = frameUrl;
+            } else {
+                document.getElementById('news-feed').srcdoc = "<body style='color:gray; font-family:sans-serif; padding:20px;'>Select 'Store Locator' to view partner feed.</body>";
+            }
+
+            renderProducts(products);
+        };
+
+        // 4. Mock Client-Side SQL Injection Simulation
+        function simulateSQLFilter(input) {
+            const sqlKeywords = ["'", "--", "SELECT", "UNION", "DROP", "OR 1=1"];
+            const containsSQL = sqlKeywords.some(keyword => input.toUpperCase().includes(keyword));
+
+            if (containsSQL) {
+                console.error("Critical: Unhandled Exception in Database Query Parser.");
+                console.warn("Query: SELECT * FROM products WHERE name LIKE '%" + input + "%'");
+                alert("Database Error: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''' at line 1");
+            }
+        }
+
+        function renderProducts(items) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = items.map(p => `
+                <div class="product-card glass p-6 rounded-sm">
+                    <div class="h-48 bg-zinc-800 mb-4 overflow-hidden relative group">
+                        <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition"></div>
+                        <i class="fa fa-microchip absolute bottom-4 right-4 text-zinc-700 text-4xl"></i>
+                    </div>
+                    <h3 class="text-sm font-semibold tracking-wide uppercase">${p.name}</h3>
+                    <p class="text-gray-500 text-xs mt-2">${p.price}</p>
+                    <button class="mt-6 w-full py-2 border border-gray-700 text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition">Add to Cart</button>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
